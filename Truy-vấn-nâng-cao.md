@@ -149,3 +149,153 @@ on o.customer_id = c.customer_id
 group by city
 having sum(total_price)> 2000
 -- 4 --
+
+
+select c.customer_name "Tên khách hàng", 
+o.order_date "Ngày đặt hàng",
+oi.quantity "Số lượng",
+oi.price "Giá"
+from customers c
+join orders o 
+on c.customer_id = o.customer_id
+join order_items oi
+on o.order_id = oi.order_id
+
+-- 5 --
+select c.customer_name ,sum(total_price) AS total_amount
+from orders o
+join customers c
+on o.customer_id = c.customer_id
+group by customer_name
+having sum(total_price) =(
+select max(total_amount)
+from (
+select sum(total_price) AS total_amount
+from orders o
+join customers c
+on o.customer_id = c.customer_id
+group by customer_name
+)
+)
+--- 6 --
+SELECT city
+FROM customers
+
+UNION
+
+SELECT ship_city AS city
+FROM orders;
+SELECT city
+FROM customers
+
+INTERSECT
+
+SELECT ship_city
+FROM orders;
+# Phân tích học tập và điểm số sinh viên
+CREATE TABLE students (
+    student_id SERIAL PRIMARY KEY,
+    full_name VARCHAR(100),
+    major VARCHAR(50)
+);
+
+CREATE TABLE courses (
+    course_id SERIAL PRIMARY KEY,
+    course_name VARCHAR(100),
+    credit INT
+);
+
+CREATE TABLE enrollments (
+    student_id INT REFERENCES students(student_id),
+    course_id INT REFERENCES courses(course_id),
+    score NUMERIC(5,2),
+    PRIMARY KEY (student_id, course_id)
+);
+INSERT INTO students (full_name, major) VALUES
+('Nguyen Van An', 'Computer Science'),
+('Tran Thi Binh', 'Information Systems'),
+('Le Hoang Nam', 'Computer Science'),
+('Pham Minh Chau', 'Business Administration');
+INSERT INTO courses (course_name, credit) VALUES
+('Database Systems', 3),
+('Data Structures', 4),
+('Operating Systems', 3),
+('Business Management', 2);
+INSERT INTO enrollments (student_id, course_id, score) VALUES
+(1, 1, 8.50),
+(1, 2, 7.80),
+(2, 1, 9.00),
+(3, 2, 6.50),
+(3, 3, 7.00),
+(4, 4, 8.20);
+
+-- 1 --
+SELECT s.full_name, c.course_name, e.score
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c ON e.course_id = c.course_id;
+
+-- 2 --
+SELECT s.full_name,
+avg(e.score) "Điểm trung bình",
+max(e.score) "Điểm cao nhất",
+min(e.score) "Điểm thấp nhất"
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c ON e.course_id = c.course_id
+group by s.full_name;
+
+-- 3 --
+SELECT s.major "Ngành học", avg(e.score) "điểm trung bình"
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c ON e.course_id = c.course_id
+group by s.major
+having avg(e.score) > 7.5;
+--4 --
+SELECT s.full_name, c.course_name, e.score,c.credit
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c ON e.course_id = c.course_id;
+-- 5 --
+
+SELECT s.full_name,
+avg(e.score) "Điểm trung bình"
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c ON e.course_id = c.course_id
+group by s.full_name
+having avg(e.score)> (
+select avg(score)
+from enrollments
+)
+
+-- 6 --
+
+SELECT s.full_name, e.score
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+where e.score >=9
+union
+SELECT s.full_name,count(e.student_id) 
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c ON e.course_id = c.course_id
+group by e.student_id,s.full_name
+having count(e.student_id)  >1
+
+
+
+SELECT s.full_name, e.score
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+where e.score >=9
+intersect 
+SELECT s.full_name,count(e.student_id) 
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c ON e.course_id = c.course_id
+group by e.student_id,s.full_name
+having count(e.student_id)  >1
+
+
