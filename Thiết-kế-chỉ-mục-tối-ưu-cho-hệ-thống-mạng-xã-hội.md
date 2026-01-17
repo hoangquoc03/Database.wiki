@@ -1,3 +1,4 @@
+---
 -- 1 --
 EXPLAIN ANALYZE
 select * from post
