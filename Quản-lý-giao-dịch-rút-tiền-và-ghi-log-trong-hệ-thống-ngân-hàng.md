@@ -41,6 +41,6 @@ WHERE account_id = 1
 INSERT INTO transactions (account_id, amount, trans_type)
 VALUES (999, -200.00, 'WITHDRAW');
 
--- ❌ LỖI xảy ra → rollback
+--  LỖI xảy ra → rollback
 ROLLBACK;
 ---
